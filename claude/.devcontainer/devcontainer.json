@@ -2,13 +2,23 @@
   "name": "claude-sandbox",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "remoteUser": "root",
+  "remoteEnv": {
+    "SHELL": "/bin/bash"
+  },
   "updateRemoteUserUID": false,
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
   "runArgs": [
-    "--gpus", 
+    "--gpus",
     "all"
+  ],
+  "mounts": [
+    "source=${localEnv:HOME}/.cache/claude,target=/root/.cache/claude,type=bind",
+    "source=${localEnv:HOME}/.cache/huggingface,target=/root/.cache/huggingface,type=bind",
+    "source=${localEnv:HOME}/.cache/pip,target=/root/.cache/pip,type=bind",
+    "source=${localEnv:HOME}/.cache/torch,target=/root/.cache/torch,type=bind",
+    "source=${localEnv:HOME}/.cache/uv,target=/root/.cache/uv,type=bind"
   ]
 }
