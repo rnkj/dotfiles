@@ -55,9 +55,24 @@ CONTEXT_USED=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cu
 # FIVE_H_RESET=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 # WEEK_RESET=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
 
-# Show git branch with color-coded indicators for staged and modified files
+# Show git repository and branch with color-coded indicators for staged and modified files
 if git rev-parse --git-dir > /dev/null 2>&1; then
   BRANCH=$(git branch --show-current 2>/dev/null)
+  # Prefer the remote repository name, fall back to the working tree name
+  REPO_URL=$(git remote get-url origin 2>/dev/null)
+  if [ -z "$REPO_URL" ]; then
+    REPO_URL=$(git remote 2>/dev/null | head -n 1)
+    [ -n "$REPO_URL" ] && REPO_URL=$(git remote get-url "$REPO_URL" 2>/dev/null)
+  fi
+  if [ -n "$REPO_URL" ]; then
+    REPO_NAME=${REPO_URL%/}       # drop a trailing slash
+    REPO_NAME=${REPO_NAME##*[:/]} # keep the last path (or scp-style) segment
+    REPO_NAME=${REPO_NAME%.git}
+  else
+    REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)
+    REPO_NAME=${REPO_ROOT##*/}
+  fi
+  # Check staged and modified files
   STAGED=$(git diff --cached --numstat 2>/dev/null | wc -l | tr -d ' ')
   MODIFIED=$(git diff --numstat 2>/dev/null | wc -l | tr -d ' ')
 
@@ -65,7 +80,7 @@ if git rev-parse --git-dir > /dev/null 2>&1; then
   [ "$STAGED" -gt 0 ] && GIT_STATUS="${GREEN}+${STAGED}${RESET}"
   [ "$MODIFIED" -gt 0 ] && GIT_STATUS="${GIT_STATUS}${YELLOW}~${MODIFIED}${RESET}"
 
-  GIT_DISPLAY=" | 🌿 $BRANCH $GIT_STATUS"
+  GIT_DISPLAY=" | 🌿 ${REPO_NAME}:${BRANCH} $GIT_STATUS"
 else
   GIT_DISPLAY=""
 fi
@@ -83,7 +98,8 @@ CONTEXT_BAR=$(build_bar "$CONTEXT_USED")
 
 
 # Display status bar
-echo -e "[${MODEL}:${EFFORT}] 📁 ${DIR##*/}${GIT_DISPLAY} | 💬 ${CONTEXT_BAR} ${CONTEXT_USED}%"
+echo -e "[${MODEL}:${EFFORT}] 📁 ${DIR##*/}${GIT_DISPLAY}"
+echo -e "💬 ${CONTEXT_BAR} ${CONTEXT_USED}%"
 
 # USAGE="${CONTEXT_BAR} ${CONTEXT_USED}%"
 # [ -n "$FIVE_H_USED" ] && USAGE="${USAGE} | ${FIVE_H_BAR} ${FIVE_H_USED}%${FIVE_H_RESET_AT:+ (↻ $FIVE_H_RESET_AT)}"
