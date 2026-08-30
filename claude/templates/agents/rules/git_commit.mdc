@@ -1,0 +1,41 @@
+---
+description: Git commit message conventions
+globs:
+  - "**/*"
+alwaysApply: true
+---
+# Git Commit Message Policy
+
+## Title (required)
+
+- Write the title as `<type>[optional scope]: <description>`, following the
+  Conventional Commits prefix convention (`feat:`, `fix:`, `chore:`, `docs:`, ...).
+- The scope is optional and must be wrapped in parentheses `()`.
+- Keep `<description>` within 72 characters.
+- Mark a breaking change with `!` right before the colon so it stands out.
+- Examples:
+  - `docs: correct spelling of CHANGELOG`
+  - `feat(lang): add polish language`
+  - `feat!: send an email to the customer when a product is shipped`
+
+## Title only
+
+- Use the title alone when the change is small or self-explanatory, i.e. the
+  reason is obvious from the diff.
+  - Typo fixes, formatting adjustments, dependency version bumps, etc.
+  - Examples: `fix: Correct typo in README`, `chore: Bump torch to 2.10.0`
+
+## Title + body
+
+- Add a body only when **why** and **how** the change was made cannot be
+  explained by the code alone.
+  - Changes with side effects or a wide blast radius.
+  - Changes spanning multiple files or intents that need bullet points.
+- Do NOT restate **what** was changed in the body — the diff already shows it.
+- Wrap body lines at 72 characters.
+- Separate the title and the body with one blank line.
+
+## Signatures
+
+- Never append signatures such as `Generated with Claude Code` or
+  `Co-Authored-By: Claude <...>` to commit messages.
