@@ -7,19 +7,20 @@ It bundles the settings to drop into a project (`AGENTS.md`, `CLAUDE.md`, `.clau
 
 ```
 .
-├── AGENTS.md          # Project guide for agents (template)
-├── CLAUDE.md          # Entry point that just imports AGENTS.md
-├── .claude/
-│   ├── settings.json  # Permission settings (deny / ask)
-│   └── skills -> ../.agents/skills
-├── .agents/
-│   ├── rules/         # Always-applied rules (*.mdc)
-│   ├── memory/        # MEMORY.md and the individual memory files
-│   └── skills/        # Skills directory
-├── .devcontainer/
-│   └── devcontainer.json  # Sandbox container with Claude Code
+├── templates/              # Copied into a project by copy_settings.sh
+│   ├── AGENTS.md           # Project guide for agents (template)
+│   ├── CLAUDE.md           # Entry point that just imports AGENTS.md
+│   ├── claude/             # -> .claude/ in the destination
+│   │   ├── settings.json   # Permission settings (deny / ask)
+│   │   └── skills -> ../.agents/skills
+│   ├── agents/              # -> .agents/ in the destination
+│   │   ├── rules/           # Always-applied rules (*.mdc)
+│   │   ├── memory/          # MEMORY.md and the individual memory files
+│   │   └── skills/          # Skills directory
+│   └── devcontainer/        # -> .devcontainer/ in the destination
+│       └── devcontainer.json  # Sandbox container with Claude Code
 └── scripts/
-    └── copy_settings.sh   # Copies the settings into a project
+    └── copy_settings.sh    # Copies the settings into a project
 ```
 
 ## Copying the settings

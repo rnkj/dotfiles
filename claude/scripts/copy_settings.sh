@@ -10,8 +10,9 @@
 
 set -euo pipefail
 
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TARGETS=(AGENTS.md CLAUDE.md .claude .agents .devcontainer)
+SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../templates" && pwd)"
+SRC_NAMES=(AGENTS.md CLAUDE.md claude agents devcontainer)
+DEST_NAMES=(AGENTS.md CLAUDE.md .claude .agents .devcontainer)
 
 OVERWRITE=false
 DRY_RUN=false
@@ -24,7 +25,7 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") [--overwrite] [--dry-run] <dest-dir>
 
-Copy ${TARGETS[*]} from ${SRC_DIR} into <dest-dir>.
+Copy ${DEST_NAMES[*]} from ${SRC_DIR} into <dest-dir>.
 
 Options:
   --overwrite  Copy even if the target already exists in <dest-dir>
@@ -50,15 +51,19 @@ done
 [ -n "$DEST" ] || { usage >&2; die "No destination directory given"; }
 
 # Collect the targets that actually exist in the source
-items=()
-for name in "${TARGETS[@]}"; do
-    if [ -e "$SRC_DIR/$name" ]; then
-        items+=("$name")
+src_items=()
+dest_items=()
+for i in "${!SRC_NAMES[@]}"; do
+    src="${SRC_NAMES[$i]}"
+    dest="${DEST_NAMES[$i]}"
+    if [ -e "$SRC_DIR/$src" ]; then
+        src_items+=("$src")
+        dest_items+=("$dest")
     else
-        warn "Skip (not found in source): $name"
+        warn "Skip (not found in source): $dest"
     fi
 done
-[ ${#items[@]} -gt 0 ] || die "Nothing to copy from $SRC_DIR"
+[ ${#src_items[@]} -gt 0 ] || die "Nothing to copy from $SRC_DIR"
 
 DEST="${DEST%/}"
 if [ -e "$DEST" ] && [ ! -d "$DEST" ]; then
@@ -68,7 +73,7 @@ fi
 # Unless --overwrite, do not copy anything when any target is already there
 if ! $OVERWRITE; then
     existing=()
-    for name in "${items[@]}"; do
+    for name in "${dest_items[@]}"; do
         [ -e "$DEST/$name" ] && existing+=("$name")
     done
     if [ ${#existing[@]} -gt 0 ]; then
@@ -80,23 +85,27 @@ fi
 
 if $DRY_RUN; then
     echo "[dry-run] mkdir -p $DEST"
-    for name in "${items[@]}"; do
-        if [ -d "$SRC_DIR/$name" ]; then
-            echo "[dry-run] cp -a $SRC_DIR/$name/. $DEST/$name/"
+    for i in "${!src_items[@]}"; do
+        src="${src_items[$i]}"
+        dest="${dest_items[$i]}"
+        if [ -d "$SRC_DIR/$src" ]; then
+            echo "[dry-run] cp -a $SRC_DIR/$src/. $DEST/$dest/"
         else
-            echo "[dry-run] cp -a $SRC_DIR/$name $DEST/$name"
+            echo "[dry-run] cp -a $SRC_DIR/$src $DEST/$dest"
         fi
     done
     exit 0
 fi
 
 mkdir -p "$DEST"
-for name in "${items[@]}"; do
-    if [ -d "$SRC_DIR/$name" ]; then
-        mkdir -p "$DEST/$name"
-        cp -a "$SRC_DIR/$name/." "$DEST/$name/"
+for i in "${!src_items[@]}"; do
+    src="${src_items[$i]}"
+    dest="${dest_items[$i]}"
+    if [ -d "$SRC_DIR/$src" ]; then
+        mkdir -p "$DEST/$dest"
+        cp -a "$SRC_DIR/$src/." "$DEST/$dest/"
     else
-        cp -a "$SRC_DIR/$name" "$DEST/$name"
+        cp -a "$SRC_DIR/$src" "$DEST/$dest"
     fi
-    echo "Copied: $name -> $DEST/$name"
+    echo "Copied: $dest -> $DEST/$dest"
 done
