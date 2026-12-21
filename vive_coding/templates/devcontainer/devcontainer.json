@@ -1,5 +1,5 @@
 {
-  "name": "claude-sandbox",
+  "name": "vive-coding-sandbox",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "remoteUser": "root",
   "remoteEnv": {
@@ -7,17 +7,21 @@
   },
   "updateRemoteUserUID": false,
   "features": {
-    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/node:2": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
+  "postCreateCommand": "npm install -g @openai/codex",
   "runArgs": [
     "--gpus",
     "all"
   ],
   "mounts": [
+    "source=claude-config-${devcontainerId},target=/root/.claude,type=volume",
+    "source=codex-config-${devcontainerId},target=/root/.codex,type=volume",
     "source=${localEnv:HOME}/.cache/claude,target=/root/.cache/claude,type=bind",
     "source=${localEnv:HOME}/.cache/huggingface,target=/root/.cache/huggingface,type=bind",
     "source=${localEnv:HOME}/.cache/pip,target=/root/.cache/pip,type=bind",
     "source=${localEnv:HOME}/.cache/uv,target=/root/.cache/uv,type=bind"
   ]
 }
+
